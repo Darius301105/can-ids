@@ -1,0 +1,17 @@
+services:
+  wazuh.manager:
+    ports: !override
+      - "127.0.0.1:1514:1514"
+      - "127.0.0.1:1515:1515"
+      - "127.0.0.1:55000:55000"
+    volumes:
+      - ../../can-ids/wazuh/can_ids_rules.xml:/var/ossec/etc/rules/can_ids_rules.xml:ro
+      - ../../can-ids/logs:/can-ids-logs:ro
+
+  wazuh.indexer:
+    ports: !override
+      - "127.0.0.1:9200:9200"
+
+  wazuh.dashboard:
+    ports: !override
+      - "127.0.0.1:8443:5601"

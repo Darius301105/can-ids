@@ -1,0 +1,35 @@
+<group name="can_ids,">
+  <rule id="100100" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="rule">^unknown_id$|^bad_length$|^high_rate$</field>
+    <field name="can_id">^0x</field>
+    <description>CAN sensor event on ID $(can_id)</description>
+  </rule>
+
+  <rule id="100101" level="10">
+    <if_sid>100100</if_sid>
+    <field name="rule">^unknown_id$</field>
+    <description>CAN: unknown ID $(can_id) on the bus</description>
+    <mitre>
+      <id>T1200</id>
+    </mitre>
+  </rule>
+
+  <rule id="100102" level="7">
+    <if_sid>100100</if_sid>
+    <field name="rule">^bad_length$</field>
+    <description>CAN: wrong length $(dlc) for known ID $(can_id)</description>
+    <mitre>
+      <id>T1565.002</id>
+    </mitre>
+  </rule>
+
+  <rule id="100103" level="10">
+    <if_sid>100100</if_sid>
+    <field name="rule">^high_rate$</field>
+    <description>CAN: abnormal rate for ID $(can_id), $(count) frames</description>
+    <mitre>
+      <id>T1565.002</id>
+    </mitre>
+  </rule>
+</group>
