@@ -49,6 +49,10 @@ int main(void)
 	a.time_ms = 4294967295;
 	CHECK(alert_to_json(&a, buf, sizeof(buf)) < (int)sizeof(buf));
 
+	a.rule = VERDICT_BUS_FLOOD;
+	alert_to_json(&a, buf, sizeof(buf));
+	CHECK(strstr(buf, "\"rule\":\"bus_flood\",\"severity\":\"critical\"") != NULL);
+
 	if (failures) {
 		printf("%d checks failed\n", failures);
 	} else {

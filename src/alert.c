@@ -12,6 +12,8 @@ static const char *rule_name(enum verdict rule)
 		return "bad_length";
 	case VERDICT_HIGH_RATE:
 		return "high_rate";
+	case VERDICT_BUS_FLOOD:
+		return "bus_flood";
 	default:
 		return "none";
 	}
@@ -19,7 +21,14 @@ static const char *rule_name(enum verdict rule)
 
 static const char *rule_severity(enum verdict rule)
 {
-	return rule == VERDICT_BAD_LENGTH ? "medium" : "high";
+	switch (rule) {
+	case VERDICT_BAD_LENGTH:
+		return "medium";
+	case VERDICT_BUS_FLOOD:
+		return "critical";
+	default:
+		return "high";
+	}
 }
 
 void alert_init(struct alert_group *g)

@@ -8,6 +8,7 @@
 #define DETECTOR_MAX_IDS  128
 #define DETECTOR_LEARN_MS 10000
 #define DETECTOR_WINDOW_MS 1000
+#define DETECTOR_BUS_SLOT DETECTOR_MAX_IDS
 
 enum verdict {
 	VERDICT_LEARNING,
@@ -15,14 +16,15 @@ enum verdict {
 	VERDICT_UNKNOWN_ID,
 	VERDICT_BAD_LENGTH,
 	VERDICT_HIGH_RATE,
+	VERDICT_BUS_FLOOD,
 };
 
 struct detector {
 	uint32_t known[DETECTOR_MAX_IDS];
 	uint16_t dlc_seen[DETECTOR_MAX_IDS];
-	int64_t window_start[DETECTOR_MAX_IDS];
-	uint32_t window_count[DETECTOR_MAX_IDS];
-	uint32_t max_rate[DETECTOR_MAX_IDS];
+	int64_t window_start[DETECTOR_MAX_IDS + 1];
+	uint32_t window_count[DETECTOR_MAX_IDS + 1];
+	uint32_t max_rate[DETECTOR_MAX_IDS + 1];
 	size_t count;
 	bool started;
 	bool table_full;

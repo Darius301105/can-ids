@@ -72,6 +72,21 @@ int main(void)
 		CHECK(detector_process(&d, 0x100, false, 2, t) == VERDICT_OK);
 	}
 
+	detector_init(&d);
+	for (int64_t t = 0; t < 10000; t += 100) {
+		detector_process(&d, 0x100, false, 2, t);
+		detector_process(&d, 0x200, false, 4, t);
+	}
+	CHECK(d.max_rate[DETECTOR_BUS_SLOT] == 20);
+	int floods = 0;
+	for (int64_t t = 10000; t < 11000; t++) {
+		if (detector_process(&d, 0x000, false, 8, t) == VERDICT_BUS_FLOOD) {
+			floods++;
+		}
+	}
+	CHECK(floods > 500);
+	CHECK(detector_process(&d, 0x100, false, 2, 12500) == VERDICT_OK);
+
 	if (failures) {
 		printf("%d checks failed\n", failures);
 	} else {

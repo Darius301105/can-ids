@@ -9,6 +9,7 @@
 #include "detector.h"
 
 #define ALERT_LED_MS   1000
+#define DROP_REPORT_MS 1000
 
 struct rx_item {
 	struct can_frame frame;
@@ -87,6 +88,7 @@ int main(void)
 	struct alert alert;
 	char json[192];
 	atomic_val_t last_dropped = 0;
+	int64_t next_drop_report = 0;
 
 	if (setup() != 0) {
 		return 0;
@@ -131,7 +133,8 @@ int main(void)
 			}
 		}
 
-		if (atomic_get(&dropped) != last_dropped) {
+		if (atomic_get(&dropped) != last_dropped && now >= next_drop_report) {
+			next_drop_report = now + DROP_REPORT_MS;
 			last_dropped = atomic_get(&dropped);
 			printk("Warning: %ld frames dropped in total\n", (long)last_dropped);
 		}

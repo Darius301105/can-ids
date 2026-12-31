@@ -8,7 +8,7 @@
 #include "detector.h"
 
 #define ALERT_INTERVAL_MS 1000
-#define ALERT_RULES       (VERDICT_HIGH_RATE + 1)
+#define ALERT_RULES       (VERDICT_BUS_FLOOD + 1)
 
 struct alert {
 	enum verdict rule;
