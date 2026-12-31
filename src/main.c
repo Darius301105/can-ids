@@ -5,10 +5,10 @@
 #include <zephyr/sys/atomic.h>
 #include <zephyr/sys/printk.h>
 
+#include "alert.h"
 #include "detector.h"
 
 #define ALERT_LED_MS   1000
-#define ALERT_PRINT_MS 200
 
 struct rx_item {
 	struct can_frame frame;
@@ -23,6 +23,7 @@ static const struct gpio_dt_spec green = GPIO_DT_SPEC_GET(DT_ALIAS(led1), gpios)
 static const struct gpio_dt_spec blue = GPIO_DT_SPEC_GET(DT_ALIAS(led2), gpios);
 
 static struct detector det;
+static struct alert_group alerts;
 static atomic_t dropped;
 
 static void on_frame(const struct device *dev, struct can_frame *frame, void *user_data)
@@ -34,20 +35,6 @@ static void on_frame(const struct device *dev, struct can_frame *frame, void *us
 
 	if (k_msgq_put(&rx_queue, &item, K_NO_WAIT) != 0) {
 		atomic_inc(&dropped);
-	}
-}
-
-static const char *verdict_text(enum verdict v)
-{
-	switch (v) {
-	case VERDICT_UNKNOWN_ID:
-		return "unknown ID";
-	case VERDICT_BAD_LENGTH:
-		return "wrong length for ID";
-	case VERDICT_HIGH_RATE:
-		return "abnormal rate for ID";
-	default:
-		return "none";
 	}
 }
 
@@ -97,8 +84,8 @@ int main(void)
 	struct rx_item item;
 	bool announced = false;
 	int64_t red_until = 0;
-	int64_t next_print = 0;
-	uint32_t suppressed = 0;
+	struct alert alert;
+	char json[192];
 	atomic_val_t last_dropped = 0;
 
 	if (setup() != 0) {
@@ -106,6 +93,7 @@ int main(void)
 	}
 
 	detector_init(&det);
+	alert_init(&alerts);
 	printk("Sensor started. Waiting for normal CAN traffic...\n");
 
 	while (1) {
@@ -119,16 +107,14 @@ int main(void)
 
 			if (v != VERDICT_LEARNING && v != VERDICT_OK) {
 				red_until = now + ALERT_LED_MS;
-				if (now >= next_print) {
-					printk("ALERT: %s 0x%X (%s), length %u, %u suppressed\n",
-					       verdict_text(v), item.frame.id, ext ? "extended" : "standard",
-					       item.frame.dlc, suppressed);
-					next_print = now + ALERT_PRINT_MS;
-					suppressed = 0;
-				} else {
-					suppressed++;
-				}
+				alert_add(&alerts, v, item.frame.id, ext,
+					  item.frame.dlc, item.time_ms);
 			}
+		}
+
+		while (alert_next(&alerts, now, &alert)) {
+			alert_to_json(&alert, json, sizeof(json));
+			printk("%s\n", json);
 		}
 
 		bool armed = detector_is_armed(&det, now);
