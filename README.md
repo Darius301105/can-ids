@@ -165,9 +165,3 @@ gcc -Wall -Isrc tests/test_alert.c src/alert.c -o /tmp/test_alert && /tmp/test_a
 - It doesn't notice messages that stop arriving.
 - At the start of each second of a flood, the first few hundred messages can still be reported as `unknown_id`.
 - The recorded car traffic was tested on a PC, not replayed through the board.
-
-Use the attack scripts only on your own test bus, never on a car.
-
-## Credits
-
-I did the wiring, flashing, testing and debugging. An AI assistant helped with the design and wrote much of the code. The project builds on Zephyr, CANnectivity, can-utils and Wazuh.
