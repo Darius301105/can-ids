@@ -84,7 +84,7 @@ I used ParrotOS. You need the [Zephyr dependencies](https://docs.zephyrproject.o
    west packages pip --install
    west zephyr-export
    west sdk install -t arm-zephyr-eabi
-   git clone https://github.com/Darius301105/can-ids
+   git clone https://github.com/Darius301105/can-bus-intrusion-sensor can-ids
    ```
 
 2. Connect only the MCXA156, through J21, and flash the adapter. Then move its cable to J23:
